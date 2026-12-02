@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.1](https://github.com/khanglvm/hookmux/compare/v0.4.0...v0.4.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* deny unreadable tool calls when a blocking guard is active ([a60908b](https://github.com/khanglvm/hookmux/commit/a60908b73f5e72bf480d8f4dadb74c408ccd3c57))
+
+
+### Documentation
+
+* refresh the hook authoring reference ([d2092bb](https://github.com/khanglvm/hookmux/commit/d2092bb6a7411dc0e648be1dce0c5f9670ee614d))
+
 ## [0.4.0](https://github.com/khanglvm/hookmux/compare/v0.3.0...v0.4.0) (2026-12-02)
 
 
