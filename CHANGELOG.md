@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/khanglvm/hookmux/compare/v0.4.2...v0.4.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* disclose turn-stop blocks on approval cards ([08e51df](https://github.com/khanglvm/hookmux/commit/08e51df1a014c974fca5d3deca8df9cef1c7c5e0))
+
 ## [0.4.2](https://github.com/khanglvm/hookmux/compare/v0.4.1...v0.4.2) (2026-12-02)
 
 
