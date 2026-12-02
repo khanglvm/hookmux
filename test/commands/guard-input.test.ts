@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { cli, runNode, type Sandbox, sandbox, trustInstalled } from "./helpers.ts";
 
-function runHook(sb: Sandbox, host: string, input: string, event = "tool.before") {
+function runHook(sb: Sandbox, host: string, input: string | Buffer, event = "tool.before") {
   return runNode(sb, ["src/hook-main.ts", "--host", host, "--event", event], input);
 }
 
@@ -30,7 +30,9 @@ reason = "fixture"`,
   trustInstalled(sb, "fixture-guard");
 
   for (const host of ["claude-code", "codex", "antigravity"]) {
-    for (const input of ["{", "null", "{}"]) {
+    const toolName = host === "antigravity" ? { toolCall: { name: " " } } : { tool_name: " ", tool_input: {} };
+    const badEncoding = Buffer.concat([Buffer.from('{"tool_name":"'), Buffer.from([0xff]), Buffer.from('"}')]);
+    for (const input of ["{", "null", "{}", JSON.stringify(toolName), badEncoding]) {
       const result = await runHook(sb, host, input);
       assert.equal(result.code, 0);
       const output = JSON.parse(result.stdout);

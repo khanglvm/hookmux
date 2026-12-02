@@ -3,8 +3,8 @@
 
 export class StdinError extends Error {}
 
-export function readStdin(maxBytes: number, timeoutMs: number): Promise<string> {
-  return new Promise((resolve, reject) => {
+export async function readStdin(maxBytes: number, timeoutMs: number): Promise<string> {
+  const input = await new Promise<Buffer>((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
     const timer = setTimeout(() => done(new StdinError("stdin did not close in time")), timeoutMs);
@@ -14,7 +14,7 @@ export function readStdin(maxBytes: number, timeoutMs: number): Promise<string> 
       process.stdin.removeAllListeners();
       process.stdin.pause();
       if (error) reject(error);
-      else resolve(Buffer.concat(chunks).toString("utf8"));
+      else resolve(Buffer.concat(chunks));
     };
     process.stdin.on("data", (chunk: Buffer) => {
       size += chunk.length;
@@ -24,4 +24,5 @@ export function readStdin(maxBytes: number, timeoutMs: number): Promise<string> 
     process.stdin.on("end", () => done());
     process.stdin.on("error", (error) => done(error));
   });
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(input);
 }

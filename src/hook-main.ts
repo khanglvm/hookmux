@@ -183,7 +183,7 @@ async function run(): Promise<void> {
       return;
     }
     hookEvent = adapter.parse(event, payload, process.env) ?? undefined;
-    if (!hookEvent || (event === "tool.before" && !hookEvent.tool)) {
+    if (!hookEvent || (event === "tool.before" && !hookEvent.tool?.name.trim())) {
       output = denyUnreadableToolCall(adapter, event, specs);
       return;
     }

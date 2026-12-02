@@ -50,7 +50,7 @@ export function sandbox(): Sandbox {
 }
 
 /** Runs a node script (default: the CLI from source) with stdin piped, never a terminal. */
-export function runNode(sb: Sandbox, args: string[], input = ""): Promise<RunResult> {
+export function runNode(sb: Sandbox, args: string[], input: string | Buffer = ""): Promise<RunResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, args, { cwd: ROOT, env: sb.env, stdio: ["pipe", "pipe", "pipe"] });
     let stdout = "";
