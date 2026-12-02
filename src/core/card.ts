@@ -128,6 +128,9 @@ export function capabilityLine(capability: string, facts: CardFacts): Capability
       if (facts.events.includes("prompt.submit")) {
         lines.push({ risk: "high", text: "Can discard your prompt before the agent sees it" });
       }
+      if (facts.events.includes("turn.stop")) {
+        lines.push({ risk: "high", text: "Can prevent the agent from finishing a turn" });
+      }
       return lines;
     }
     case "model":

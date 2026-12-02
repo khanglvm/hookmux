@@ -91,6 +91,12 @@ test("a block on a prompt and on tool calls earns a line for each", () => {
   );
 });
 
+test("a turn-stop block discloses its effect on approval", () => {
+  assert.deepEqual(capabilityLines(["block"], { ...GIT_GUARD, events: ["turn.stop"] }), [
+    { risk: "high", text: "Can prevent the agent from finishing a turn" },
+  ]);
+});
+
 test("a capability hookmux cannot describe is shown as high risk", () => {
   const [line] = capabilityLines(["teleport"], GIT_GUARD);
   assert.deepEqual(line, { risk: "high", text: "Uses teleport (hookmux has no description for it)" });
