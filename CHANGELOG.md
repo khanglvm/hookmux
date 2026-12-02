@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/khanglvm/hookmux/compare/v0.2.0...v0.3.0) (2026-12-02)
+
+
+### Features
+
+* add Google Antigravity as a host ([a0da89e](https://github.com/khanglvm/hookmux/commit/a0da89e1abe0b38abc8431f58d28778138c5ed4a))
+
 ## [0.2.0](https://github.com/khanglvm/hookmux/compare/v0.1.3...v0.2.0) (2026-11-23)
 
 
