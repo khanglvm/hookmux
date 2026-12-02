@@ -87,22 +87,22 @@ function existingConfig(options: ConfigCaseOptions): Record<string, unknown> {
   };
 }
 
-const allEvents = { launcher: LAUNCHER, events: [...CANONICAL_EVENTS], timeoutSec: 5 };
-
 /** Registers the config-editor cases shared by every JSON-config host. */
 export function configEditorCases(options: ConfigCaseOptions): void {
   const { adapter } = options;
+  const supported = CANONICAL_EVENTS.filter((event) => adapter.nativeEvents[event] !== null);
+  const allEvents = { launcher: LAUNCHER, events: supported, timeoutSec: 5 };
   const id = adapter.id;
 
   test(`${id} config: install into a missing config creates it without a backup`, () => {
     const { env, file } = tempEnv(options);
     const change = adapter.config.install(allEvents, env);
     assert.equal(change.changed, true);
-    assert.deepEqual(change.added, [...CANONICAL_EVENTS]);
+    assert.deepEqual(change.added, supported);
     assert.equal(change.backup, undefined);
-    assert.deepEqual(adapter.config.installed(LAUNCHER, env), [...CANONICAL_EVENTS]);
+    assert.deepEqual(adapter.config.installed(LAUNCHER, env), supported);
     const hooks = JSON.parse(readFileSync(file, "utf8")).hooks;
-    for (const event of CANONICAL_EVENTS) assert.equal(hooks[nativeOf(adapter, event)].length, 1);
+    for (const event of supported) assert.equal(hooks[nativeOf(adapter, event)].length, 1);
   });
 
   test(`${id} config: install into an empty file`, () => {
@@ -110,7 +110,7 @@ export function configEditorCases(options: ConfigCaseOptions): void {
     writeConfig(file, "");
     const change = adapter.config.install(allEvents, env);
     assert.equal(change.changed, true);
-    assert.deepEqual(adapter.config.installed(LAUNCHER, env), [...CANONICAL_EVENTS]);
+    assert.deepEqual(adapter.config.installed(LAUNCHER, env), supported);
   });
 
   test(`${id} config: install appends after existing groups, keeps foreign keys and backs up`, () => {
@@ -145,7 +145,7 @@ export function configEditorCases(options: ConfigCaseOptions): void {
     writeConfig(file, JSON.stringify(original));
     adapter.config.install(allEvents, env);
     const change = adapter.config.uninstall(LAUNCHER, env);
-    assert.deepEqual(change.removed, [...CANONICAL_EVENTS]);
+    assert.deepEqual(change.removed, supported);
     assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), original);
     assert.deepEqual(adapter.config.installed(LAUNCHER, env), []);
   });

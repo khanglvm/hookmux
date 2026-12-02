@@ -5,7 +5,8 @@
 import type { FeatureFacts } from "./features.ts";
 
 /** Hook points that hookmux exposes to plugins, whatever the host calls them. */
-export const CANONICAL_EVENTS = ["prompt.submit", "session.start", "tool.before", "tool.after"] as const;
+export const CONTEXT_EVENTS = ["prompt.submit", "session.start", "tool.before", "tool.after"] as const;
+export const CANONICAL_EVENTS = [...CONTEXT_EVENTS, "turn.stop"] as const;
 export type CanonicalEvent = (typeof CANONICAL_EVENTS)[number];
 
 /** Plugin ids: also folder and state-file names, so they never hold a path separator. */

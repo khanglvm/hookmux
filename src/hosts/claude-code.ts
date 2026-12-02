@@ -11,6 +11,7 @@ import { cells, type FeatureTable } from "../core/features.ts";
 import {
   CANONICAL_EVENTS,
   type CanonicalEvent,
+  CONTEXT_EVENTS,
   type EffectKind,
   type HookEvent,
   type HubResult,
@@ -27,6 +28,7 @@ const NATIVE: Record<CanonicalEvent, string | null> = {
   "session.start": "SessionStart",
   "tool.before": "PreToolUse",
   "tool.after": "PostToolUse",
+  "turn.stop": "Stop",
 };
 
 const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
@@ -34,6 +36,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
   "session.start": ["inject", "notify"],
   "tool.before": ["inject", "block", "notify"],
   "tool.after": ["inject", "block", "notify"],
+  "turn.stop": ["block"],
 };
 
 /**
@@ -51,11 +54,14 @@ const HOST_FEATURES: FeatureTable = {
   "host.version": cells(false, ...CANONICAL_EVENTS),
   "prompt.origin": cells(true, "prompt.submit"),
   "tool.file-path": cells(true, "tool.before", "tool.after"),
-  "inject.markup": cells(true, ...CANONICAL_EVENTS),
-  "inject.inline": cells(true, ...CANONICAL_EVENTS),
+  "inject.markup": cells(true, ...CONTEXT_EVENTS),
+  "inject.inline": cells(true, ...CONTEXT_EVENTS),
   "inject.before-call": cells(true, "tool.before"),
-  "block.prevents": { ...cells(true, "prompt.submit", "tool.before"), ...cells(false, "tool.after") },
-  "block.reason-to-agent": { ...cells(false, "prompt.submit"), ...cells(true, "tool.before", "tool.after") },
+  "block.prevents": { ...cells(true, "prompt.submit", "tool.before", "turn.stop"), ...cells(false, "tool.after") },
+  "block.reason-to-agent": {
+    ...cells(false, "prompt.submit"),
+    ...cells(true, "tool.before", "tool.after", "turn.stop"),
+  },
   "block.suppress-prompt": cells(true, "prompt.submit"),
 };
 
@@ -113,6 +119,9 @@ export const claudeCode: HostAdapter = {
     const native = NATIVE[event.name] as string;
     const out: Record<string, unknown> = {};
     const context = joinContext(result);
+    if (event.name === "turn.stop") {
+      return result.block ? JSON.stringify({ decision: "block", reason: result.block.reason }) : "";
+    }
     if (result.notices.length > 0) out.systemMessage = result.notices.map((n) => n.text).join("\n");
     if (result.block) {
       if (event.name === "tool.before") {
@@ -159,6 +168,7 @@ export const claudeCode: HostAdapter = {
     };
     if (event === "prompt.submit") return { ...base, prompt, permission_mode: "default" };
     if (event === "session.start") return { ...base, source: "startup" };
+    if (event === "turn.stop") return { ...base, stop_hook_active: false, last_assistant_message: "" };
     if (event === "tool.before") return { ...base, tool_name: "Bash", tool_input: { command: "echo ok" } };
     return { ...base, tool_name: "Bash", tool_input: { command: "echo ok" }, tool_response: { stdout: "ok" } };
   },

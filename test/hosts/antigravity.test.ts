@@ -190,7 +190,7 @@ function tempHome(): { env: NodeJS.ProcessEnv; dir: string; pluginDir: string } 
 }
 
 const ALL = { launcher: LAUNCHER, events: [...CANONICAL_EVENTS], timeoutSec: 7 };
-const HOOKED = ["prompt.submit", "session.start", "tool.before"];
+const HOOKED = ["prompt.submit", "session.start", "tool.before", "turn.stop"];
 
 function hookFile(pluginDir: string): Record<string, Record<string, unknown>> {
   return JSON.parse(readFileSync(join(pluginDir, "hooks.json"), "utf8"));
@@ -204,7 +204,7 @@ test("antigravity config: install writes a marked plugin with one named hook, sk
   assert.deepEqual(antigravity.config.installed(LAUNCHER, env), HOOKED);
   const hooks = hookFile(pluginDir);
   assert.deepEqual(Object.keys(hooks), ["hookmux"]);
-  assert.deepEqual(Object.keys(hooks.hookmux ?? {}).sort(), ["PreInvocation", "PreToolUse", "SessionStart"]);
+  assert.deepEqual(Object.keys(hooks.hookmux ?? {}).sort(), ["PreInvocation", "PreToolUse", "SessionStart", "Stop"]);
   assert.deepEqual(hooks.hookmux?.SessionStart, [
     { type: "command", command: `${LAUNCHER} --host antigravity --event session.start`, timeout: 7 },
   ]);

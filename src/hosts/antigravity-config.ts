@@ -35,7 +35,7 @@ const MANIFEST = {
   homepage: "https://docs.khangle.dev/hookmux",
 };
 const SHARED_WRITE = 0o022;
-/** Generated configs contain at most three launcher commands, each with an OS-sized path. */
+/** Generated configs contain at most four launcher commands, each with an OS-sized path. */
 const MAX_CONFIG_BYTES = 64 * 1024;
 
 /** PreToolUse and PostToolUse wrap handlers in matcher groups; the other events list handlers directly. */

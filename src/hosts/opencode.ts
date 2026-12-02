@@ -15,6 +15,7 @@ import { cells, type FeatureTable } from "../core/features.ts";
 import {
   CANONICAL_EVENTS,
   type CanonicalEvent,
+  CONTEXT_EVENTS,
   type EffectKind,
   type HookEvent,
   type HubResult,
@@ -37,6 +38,7 @@ const NATIVE: Record<CanonicalEvent, string | null> = {
   "session.start": "event",
   "tool.before": "tool.execute.before",
   "tool.after": "tool.execute.after",
+  "turn.stop": null,
 };
 
 /**
@@ -54,6 +56,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
   "session.start": ["inject", "notify"],
   "tool.before": ["block", "notify"],
   "tool.after": ["inject", "notify"],
+  "turn.stop": [],
 };
 
 /** No cap is documented for the shim's own context string; kept at the other hosts' budget. */
@@ -81,7 +84,7 @@ const CANONICAL_TOOLS: Readonly<Record<string, string>> = {
  * Everything else stays unknown until a run against the real client settles it.
  */
 const HOST_FEATURES: FeatureTable = {
-  "host.version": cells(false, ...CANONICAL_EVENTS),
+  "host.version": cells(false, ...CONTEXT_EVENTS),
   "prompt.origin": cells(true, "prompt.submit"),
   "tool.file-path": cells(false, "tool.before", "tool.after"),
   "inject.markup": cells(null, "prompt.submit", "session.start", "tool.after"),
@@ -214,7 +217,9 @@ function opencodePluginEditor(): HostConfigEditor {
       // With no events this is doctor's probe, which only validates: it must not write.
       if (entry.events.length === 0) return change;
       const already = existing?.launcher === entry.launcher ? existing.events : [];
-      const added = CANONICAL_EVENTS.filter((e) => entry.events.includes(e) && !already.includes(e));
+      const added = CANONICAL_EVENTS.filter(
+        (e) => NATIVE[e] !== null && entry.events.includes(e) && !already.includes(e),
+      );
       const union = CANONICAL_EVENTS.filter((e) => already.includes(e) || added.includes(e));
       const templateFile = join(packageLayout().root, "launcher", "opencode-plugin.js");
       const text = renderPlugin(readFileSync(templateFile, "utf8"), entry.launcher, union, entry.timeoutSec);

@@ -9,13 +9,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { joinContext } from "../core/compose.ts";
 import { cells, type FeatureTable } from "../core/features.ts";
-import {
-  CANONICAL_EVENTS,
-  type CanonicalEvent,
-  type EffectKind,
-  type HookEvent,
-  type HubResult,
-} from "../core/types.ts";
+import { type CanonicalEvent, CONTEXT_EVENTS, type EffectKind, type HookEvent, type HubResult } from "../core/types.ts";
 import { type HostIdentity, parseHostPayload } from "./event.ts";
 import { installEntries, installedEvents, type JsonHookLayout, uninstallEntries } from "./json-config.ts";
 import type { HostAdapter } from "./types.ts";
@@ -27,6 +21,7 @@ const NATIVE: Record<CanonicalEvent, string | null> = {
   "session.start": "SessionStart",
   "tool.before": "BeforeTool",
   "tool.after": "AfterTool",
+  "turn.stop": null,
 };
 
 /**
@@ -42,6 +37,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
   "session.start": ["inject", "notify"],
   "tool.before": ["block", "notify"],
   "tool.after": ["inject", "block", "notify"],
+  "turn.stop": [],
 };
 
 /**
@@ -58,7 +54,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
  * inject.before-call cell is derived.
  */
 const HOST_FEATURES: FeatureTable = {
-  "host.version": cells(false, ...CANONICAL_EVENTS),
+  "host.version": cells(false, ...CONTEXT_EVENTS),
   "prompt.origin": cells(false, "prompt.submit"),
   "tool.file-path": cells(null, "tool.before", "tool.after"),
   "inject.markup": cells(false, "prompt.submit", "session.start", "tool.after"),

@@ -15,7 +15,9 @@ import { qwenCode } from "../../src/hosts/qwen-code.ts";
 import type { HostAdapter } from "../../src/hosts/types.ts";
 import { configEditorCases, LAUNCHER, parseOrFail, RESULT_SHAPES, type ResultShape } from "./helpers.ts";
 
-const NATIVE: Record<CanonicalEvent, string> = {
+const EXISTING_EVENTS = CANONICAL_EVENTS.filter((event) => event !== "turn.stop");
+
+const NATIVE: Record<Exclude<CanonicalEvent, "turn.stop">, string> = {
   "prompt.submit": "UserPromptSubmit",
   "session.start": "SessionStart",
   "tool.before": "PreToolUse",
@@ -23,7 +25,7 @@ const NATIVE: Record<CanonicalEvent, string> = {
 };
 
 /** A documented payload for each event, with the client's own shell tool name. */
-function payload(event: CanonicalEvent, shellTool: string): Record<string, unknown> {
+function payload(event: Exclude<CanonicalEvent, "turn.stop">, shellTool: string): Record<string, unknown> {
   const base = { session_id: "abc123", transcript_path: "/t.jsonl", cwd: "/work/proj", hook_event_name: NATIVE[event] };
   if (event === "prompt.submit")
     return { ...base, prompt: "fix the failing test", submitted_prompt: "fix the failing test" };
@@ -78,7 +80,7 @@ const CASES: HostCase[] = [
   },
 ];
 
-function expected(c: HostCase, event: CanonicalEvent, shape: ResultShape): string {
+function expected(c: HostCase, event: Exclude<CanonicalEvent, "turn.stop">, shape: ResultShape): string {
   const native = NATIVE[event];
   if (shape === "empty") return "";
   if (shape === "notice") return '{"systemMessage":"heads up"}';
@@ -94,7 +96,7 @@ for (const c of CASES) {
   const { adapter } = c;
 
   test(`${adapter.id} parses a documented payload for every event`, () => {
-    for (const event of CANONICAL_EVENTS) {
+    for (const event of EXISTING_EVENTS) {
       const parsed = parseOrFail(adapter, event, payload(event, c.shellTool));
       assert.equal(parsed.host.id, adapter.id);
       assert.equal(parsed.host.nativeEvent, NATIVE[event]);
@@ -105,7 +107,7 @@ for (const c of CASES) {
     assert.equal(parseOrFail(adapter, "prompt.submit", payload("prompt.submit", c.shellTool)).origin, "user");
   });
 
-  for (const event of CANONICAL_EVENTS) {
+  for (const event of EXISTING_EVENTS) {
     test(`${adapter.id} renders every result shape for ${event}`, () => {
       const parsed = parseOrFail(adapter, event, payload(event, c.shellTool));
       for (const [shape, result] of Object.entries(RESULT_SHAPES) as [ResultShape, HubResult][]) {
@@ -115,7 +117,7 @@ for (const c of CASES) {
   }
 
   test(`${adapter.id} sample payloads parse back into their event`, () => {
-    for (const event of CANONICAL_EVENTS) {
+    for (const event of EXISTING_EVENTS) {
       const sample = adapter.sample(event, "hello");
       assert.equal(sample.hook_event_name, NATIVE[event]);
       const parsed = parseOrFail(adapter, event, sample);
@@ -171,21 +173,21 @@ function droidHome(): { env: NodeJS.ProcessEnv; hooksJson: string; settingsJson:
   };
 }
 
-const ALL = { launcher: LAUNCHER, events: [...CANONICAL_EVENTS], timeoutSec: 5 };
+const ALL = { launcher: LAUNCHER, events: [...EXISTING_EVENTS], timeoutSec: 5 };
 const userGroup = { hooks: [{ type: "command", command: "/usr/local/bin/user-hook" }] };
 
 test("droid writes events to hooks.json keyed by event name, keeping its other root keys", () => {
   const { env, hooksJson } = droidHome();
   writeFileSync(hooksJson, JSON.stringify({ hooksDisabled: false, Stop: [userGroup] }));
   const change = droid.config.install(ALL, env);
-  assert.deepEqual(change.added, [...CANONICAL_EVENTS]);
+  assert.deepEqual(change.added, [...EXISTING_EVENTS]);
   const written = JSON.parse(readFileSync(hooksJson, "utf8"));
   assert.equal(written.hooksDisabled, false);
   assert.deepEqual(written.Stop, [userGroup]);
   assert.equal(written.hooks, undefined);
   assert.equal(written.PreToolUse[0].hooks[0].command, `${LAUNCHER} --host droid --event tool.before`);
   assert.equal(written.PreToolUse[0].hooks[0].timeout, 5);
-  assert.deepEqual(droid.config.installed(LAUNCHER, env), [...CANONICAL_EVENTS]);
+  assert.deepEqual(droid.config.installed(LAUNCHER, env), [...EXISTING_EVENTS]);
 });
 
 test("droid adds an event to settings.json when only settings.json defines it, so hooks.json never shadows it", () => {
@@ -199,10 +201,10 @@ test("droid adds an event to settings.json when only settings.json defines it, s
   const root = JSON.parse(readFileSync(hooksJson, "utf8"));
   assert.equal(root.UserPromptSubmit, undefined);
   assert.ok(Array.isArray(root.SessionStart));
-  assert.deepEqual(droid.config.installed(LAUNCHER, env), [...CANONICAL_EVENTS]);
+  assert.deepEqual(droid.config.installed(LAUNCHER, env), [...EXISTING_EVENTS]);
 
   const removed = droid.config.uninstall(LAUNCHER, env);
-  assert.deepEqual(new Set(removed.removed), new Set(CANONICAL_EVENTS));
+  assert.deepEqual(new Set(removed.removed), new Set(EXISTING_EVENTS));
   assert.deepEqual(JSON.parse(readFileSync(settingsJson, "utf8")), {
     model: "x",
     hooks: { UserPromptSubmit: [userGroup] },

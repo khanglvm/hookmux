@@ -12,14 +12,14 @@ A plugin lists its effects as `[[then]]` tables with an `effect` key.
 
 ## Support per host and event
 
-| Host           | `prompt.submit`       | `session.start` | `tool.before`         | `tool.after`          |
-| -------------- | --------------------- | --------------- | --------------------- | --------------------- |
-| Antigravity    | inject, block         | inject          | block                 | not available         |
-| Claude Code    | inject, block, notify | inject, notify  | inject, block, notify | inject, block, notify |
-| CodeBuddy Code | inject, block, notify | inject, notify  | inject, block, notify | inject, notify        |
-| Codex          | inject, block, notify | inject, notify  | inject, block, notify | inject, block, notify |
-| Factory Droid  | inject, block, notify | inject, notify  | block, notify         | inject, block, notify |
-| Gemini CLI     | inject, block, notify | inject, notify  | block, notify         | inject, block, notify |
-| opencode       | inject, notify        | inject, notify  | block, notify         | inject, notify        |
-| Qoder CLI      | inject, block, notify | inject, notify  | inject, block, notify | inject, notify        |
-| Qwen Code      | inject, block, notify | inject, notify  | inject, block, notify | inject, block, notify |
+| Host           | `prompt.submit`       | `session.start` | `tool.before`         | `tool.after`          | `turn.stop`   |
+| -------------- | --------------------- | --------------- | --------------------- | --------------------- | ------------- |
+| Antigravity    | inject, block         | inject          | block                 | not available         | block         |
+| Claude Code    | inject, block, notify | inject, notify  | inject, block, notify | inject, block, notify | block         |
+| CodeBuddy Code | inject, block, notify | inject, notify  | inject, block, notify | inject, notify        | not available |
+| Codex          | inject, block, notify | inject, notify  | inject, block, notify | inject, block, notify | block         |
+| Factory Droid  | inject, block, notify | inject, notify  | block, notify         | inject, block, notify | not available |
+| Gemini CLI     | inject, block, notify | inject, notify  | block, notify         | inject, block, notify | not available |
+| opencode       | inject, notify        | inject, notify  | block, notify         | inject, notify        | not available |
+| Qoder CLI      | inject, block, notify | inject, notify  | inject, block, notify | inject, notify        | not available |
+| Qwen Code      | inject, block, notify | inject, notify  | inject, block, notify | inject, block, notify | not available |

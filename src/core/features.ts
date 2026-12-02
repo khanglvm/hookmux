@@ -4,7 +4,7 @@
 // `schema` report them. Unknown (null) is a real value: a fact an adapter cannot
 // cite stays unknown instead of being guessed.
 
-import type { CanonicalEvent, EffectKind, Tri } from "./types.ts";
+import { CANONICAL_EVENTS, type CanonicalEvent, type EffectKind, type Tri } from "./types.ts";
 
 export interface FeatureDef {
   id: string;
@@ -18,10 +18,10 @@ export interface FeatureDef {
   caveat: string;
 }
 
-const ALL_EVENTS = ["prompt.submit", "session.start", "tool.before", "tool.after"] as const;
+const ALL_EVENTS = CANONICAL_EVENTS;
 const PROMPT = ["prompt.submit"] as const;
 const TOOLS = ["tool.before", "tool.after"] as const;
-const BLOCKING = ["prompt.submit", "tool.before", "tool.after"] as const;
+const BLOCKING = ["prompt.submit", "tool.before", "tool.after", "turn.stop"] as const;
 
 const DEFINITIONS = [
   {

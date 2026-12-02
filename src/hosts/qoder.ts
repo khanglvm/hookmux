@@ -5,7 +5,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { cells, type FeatureTable } from "../core/features.ts";
-import { CANONICAL_EVENTS, type CanonicalEvent, type EffectKind } from "../core/types.ts";
+import { type CanonicalEvent, CONTEXT_EVENTS, type EffectKind } from "../core/types.ts";
 import { claudeStyleAdapter } from "./claude-style.ts";
 
 /**
@@ -18,6 +18,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
   "session.start": ["inject", "notify"],
   "tool.before": ["inject", "block", "notify"],
   "tool.after": ["inject", "notify"],
+  "turn.stop": [],
 };
 
 /**
@@ -31,11 +32,11 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
  * so block cells there are derived.
  */
 const HOST_FEATURES: FeatureTable = {
-  "host.version": cells(false, ...CANONICAL_EVENTS),
+  "host.version": cells(false, ...CONTEXT_EVENTS),
   "prompt.origin": cells(false, "prompt.submit"),
   "tool.file-path": cells(true, "tool.before", "tool.after"),
-  "inject.markup": cells(null, ...CANONICAL_EVENTS),
-  "inject.inline": cells(null, ...CANONICAL_EVENTS),
+  "inject.markup": cells(null, ...CONTEXT_EVENTS),
+  "inject.inline": cells(null, ...CONTEXT_EVENTS),
   "inject.before-call": cells(null, "tool.before"),
   "block.prevents": cells(true, "prompt.submit", "tool.before"),
   "block.reason-to-agent": cells(null, "prompt.submit", "tool.before"),

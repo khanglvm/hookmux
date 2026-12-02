@@ -13,6 +13,8 @@ import { ConfigEditError } from "../../src/hosts/json-config.ts";
 import { opencode } from "../../src/hosts/opencode.ts";
 import { assertFileUnder, LAUNCHER, parseOrFail, RESULT_SHAPES, type ResultShape } from "./helpers.ts";
 
+const EXISTING_EVENTS = CANONICAL_EVENTS.filter((event) => event !== "turn.stop");
+
 function payload(event: CanonicalEvent, overrides: Record<string, unknown> = {}): Record<string, unknown> {
   const base = { session_id: "ses_abc", cwd: "/work/proj", hook_event_name: opencode.nativeEvents[event] };
   if (event === "prompt.submit") return { ...base, prompt: "fix the failing test", origin: "user", ...overrides };
@@ -22,7 +24,7 @@ function payload(event: CanonicalEvent, overrides: Record<string, unknown> = {})
 }
 
 test("opencode parses a payload for every event", () => {
-  for (const event of CANONICAL_EVENTS) {
+  for (const event of EXISTING_EVENTS) {
     const parsed = parseOrFail(opencode, event, payload(event));
     assert.equal(parsed.host.id, "opencode");
     assert.equal(parsed.host.nativeEvent, opencode.nativeEvents[event]);
@@ -69,7 +71,7 @@ function expectedRender(event: CanonicalEvent, shape: ResultShape): string {
   return event === "tool.before" ? '{"block":"no secrets"}' : "";
 }
 
-for (const event of CANONICAL_EVENTS) {
+for (const event of EXISTING_EVENTS) {
   test(`opencode renders every result shape for ${event}`, () => {
     const parsed = parseOrFail(opencode, event, payload(event));
     for (const [shape, result] of Object.entries(RESULT_SHAPES) as [ResultShape, HubResult][]) {
@@ -79,7 +81,7 @@ for (const event of CANONICAL_EVENTS) {
 }
 
 test("opencode sample payloads parse back into their event", () => {
-  for (const event of CANONICAL_EVENTS) {
+  for (const event of EXISTING_EVENTS) {
     const sample = opencode.sample(event, "hello");
     assert.equal(sample.hook_event_name, opencode.nativeEvents[event]);
     const parsed = parseOrFail(opencode, event, sample);
@@ -93,19 +95,19 @@ function pluginFile(dir: string): string {
   return opencode.config.file({ XDG_CONFIG_HOME: dir });
 }
 
-const ALL = { launcher: LAUNCHER, events: [...CANONICAL_EVENTS], timeoutSec: 5 };
+const ALL = { launcher: LAUNCHER, events: [...EXISTING_EVENTS], timeoutSec: 5 };
 
 test("opencode config: fresh install writes a marked plugin file for every event", () => {
   const dir = mkdtempSync(join(tmpdir(), "hookmux-opencode-"));
   const env = { XDG_CONFIG_HOME: dir };
   const change = opencode.config.install(ALL, env);
   assert.equal(change.changed, true);
-  assert.deepEqual(change.added, [...CANONICAL_EVENTS]);
-  assert.deepEqual(opencode.config.installed(LAUNCHER, env), [...CANONICAL_EVENTS]);
+  assert.deepEqual(change.added, [...EXISTING_EVENTS]);
+  assert.deepEqual(opencode.config.installed(LAUNCHER, env), [...EXISTING_EVENTS]);
   const text = readFileSync(pluginFile(dir), "utf8");
   assert.match(text, /^\/\/ hookmux generated this opencode plugin/);
   assert.ok(text.includes(`const LAUNCHER = ${JSON.stringify(LAUNCHER)};`));
-  assert.ok(text.includes(`const EVENTS = ${JSON.stringify([...CANONICAL_EVENTS])};`));
+  assert.ok(text.includes(`const EVENTS = ${JSON.stringify([...EXISTING_EVENTS])};`));
 });
 
 test("opencode config: installing the same events again changes nothing", () => {
@@ -147,7 +149,7 @@ test("opencode config: uninstall removes the file only when it carries this laun
   assert.equal(removedByOther.changed, false);
   assert.equal(existsSync(pluginFile(dir)), true);
   const removed = opencode.config.uninstall(LAUNCHER, env);
-  assert.deepEqual(removed.removed, [...CANONICAL_EVENTS]);
+  assert.deepEqual(removed.removed, [...EXISTING_EVENTS]);
   assert.equal(existsSync(pluginFile(dir)), false);
 });
 
@@ -222,7 +224,7 @@ function writeFakeLauncher(dir: string): string {
 async function loadShim(dir: string, timeoutSec = 5): Promise<(input: unknown) => Promise<ShimHooks>> {
   const launcher = writeFakeLauncher(dir);
   const env = { XDG_CONFIG_HOME: dir };
-  opencode.config.install({ launcher, events: [...CANONICAL_EVENTS], timeoutSec }, env);
+  opencode.config.install({ launcher, events: [...EXISTING_EVENTS], timeoutSec }, env);
   const mod = (await import(pathToFileURL(opencode.config.file(env)).href)) as {
     default: (input: unknown) => Promise<ShimHooks>;
   };

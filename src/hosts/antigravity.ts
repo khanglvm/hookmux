@@ -22,6 +22,7 @@ const NATIVE: Record<CanonicalEvent, string | null> = {
   "session.start": "SessionStart",
   "tool.before": "PreToolUse",
   "tool.after": null,
+  "turn.stop": "Stop",
 };
 
 /**
@@ -36,6 +37,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
   "session.start": ["inject"],
   "tool.before": ["block"],
   "tool.after": [],
+  "turn.stop": ["block"],
 };
 
 /** No cap is documented for a systemMessage step; kept at the other hosts' budget. */
@@ -66,14 +68,14 @@ const CANONICAL_TOOLS: Readonly<Record<string, string>> = {
  *   the model" (docs/hooks.md, section 4).
  */
 const HOST_FEATURES: FeatureTable = {
-  "host.version": cells(false, "prompt.submit", "session.start", "tool.before"),
+  "host.version": cells(false, "prompt.submit", "session.start", "tool.before", "turn.stop"),
   "prompt.origin": cells(false, "prompt.submit"),
   "tool.file-path": cells(true, "tool.before"),
   "inject.markup": cells(null, "prompt.submit", "session.start"),
   "inject.inline": cells(null, "prompt.submit", "session.start"),
   "inject.before-call": {},
-  "block.prevents": cells(true, "prompt.submit", "tool.before"),
-  "block.reason-to-agent": { ...cells(false, "prompt.submit"), ...cells(true, "tool.before") },
+  "block.prevents": cells(true, "prompt.submit", "tool.before", "turn.stop"),
+  "block.reason-to-agent": { ...cells(false, "prompt.submit"), ...cells(true, "tool.before", "turn.stop") },
   "block.suppress-prompt": cells(null, "prompt.submit"),
 };
 
@@ -127,6 +129,7 @@ function isFirstInvocation(p: Record<string, unknown>): boolean {
 function parseAntigravity(event: CanonicalEvent, payload: unknown): HookEvent | null {
   const p = asRecord(payload);
   if (!p) return null;
+  if (event === "turn.stop" && (p.continuationActive === true || p.terminationReason === "USER_CANCELED")) return null;
   if (event === "prompt.submit" && !isFirstInvocation(p)) return null;
   const parsed: HookEvent = {
     name: event,
@@ -170,6 +173,7 @@ function renderAntigravity(result: HubResult, event: HookEvent): string {
   if (result.block && supports.includes("block")) {
     const reason = result.block.reason;
     if (event.name === "tool.before") return JSON.stringify({ decision: "deny", reason });
+    if (event.name === "turn.stop") return JSON.stringify({ decision: "continue", reason });
     return JSON.stringify({
       injectSteps: [{ errorMessage: { userMessage: reason } }],
       terminationBehavior: "terminate",
@@ -191,6 +195,7 @@ function sampleFor(event: CanonicalEvent, prompt: string): Record<string, unknow
   };
   if (event === "prompt.submit") return { ...base, invocationNum: 0, initialNumSteps: 1 };
   if (event === "session.start") return base;
+  if (event === "turn.stop") return { ...base, continuationActive: false, terminationReason: "NO_TOOL_CALL" };
   return {
     ...base,
     stepIdx: 1,

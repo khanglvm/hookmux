@@ -30,7 +30,7 @@ export function parseHostPayload(
   reading: PayloadReading,
 ): HookEvent | null {
   const p = asRecord(payload);
-  if (!p) return null;
+  if (!p || (event === "turn.stop" && p.stop_hook_active === true)) return null;
   const prompt = str(p.prompt);
   const toolName = str(p.tool_name);
   const parsed: HookEvent = {

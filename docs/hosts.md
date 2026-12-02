@@ -18,6 +18,8 @@ Plugins never see these formats. This page covers the behaviour that differs bet
 
 Some agents move their config folder with an environment variable, and the section for each agent says which. Each section also says what the adapter was written from and whether it was run against the real client.
 
+Claude Code, Codex and Antigravity map `turn.stop` to `Stop`. A block passes its reason to the agent and asks it to continue. hookmux skips the event if the host reports that a Stop hook already extended the turn. Antigravity also skips it when the user cancelled the turn. The three Stop adapters were verified with fixture payloads.
+
 ## Feature matrix
 
 Plugins can test these with a `host` check (`features` and `lacks`). See [Client features](plugins.md#client-features).
@@ -106,6 +108,20 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 - Gemini CLI, `inject.markup`: < and > are escaped and the context is wrapped in hook_context tags.
 - opencode, `tool.file-path`: apply_patch edits carry patch text, not a file path.
 - Qwen Code, `inject.markup`: < and > in added context are escaped.
+
+### `turn.stop`
+
+| Host           | `host.version` | `inject.markup` | `inject.inline` | `block.prevents` | `block.reason-to-agent` |
+| -------------- | -------------- | --------------- | --------------- | ---------------- | ----------------------- |
+| Antigravity    | no             | no              | no              | yes              | yes                     |
+| Claude Code    | no             | no              | no              | yes              | yes                     |
+| CodeBuddy Code | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Codex          | no             | no              | no              | yes              | yes                     |
+| Factory Droid  | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Gemini CLI     | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| opencode       | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Qoder CLI      | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Qwen Code      | n/a            | n/a             | n/a             | n/a              | n/a                     |
 <!-- compat:end -->
 
 ## Approving a plugin

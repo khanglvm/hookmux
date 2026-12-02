@@ -16,14 +16,16 @@ import {
   readFixture,
 } from "./helpers.ts";
 
-const FIXTURE: Record<CanonicalEvent, string> = {
+const EXISTING_EVENTS = CANONICAL_EVENTS.filter((event) => event !== "turn.stop");
+
+const FIXTURE: Record<Exclude<CanonicalEvent, "turn.stop">, string> = {
   "prompt.submit": "UserPromptSubmit.json",
   "session.start": "SessionStart.json",
   "tool.before": "PreToolUse.json",
   "tool.after": "PostToolUse.json",
 };
 
-function fixtureEvent(event: CanonicalEvent, name = FIXTURE[event]) {
+function fixtureEvent(event: Exclude<CanonicalEvent, "turn.stop">, name = FIXTURE[event]) {
   return parseOrFail(codex, event, readFixture("codex", name));
 }
 
@@ -60,7 +62,7 @@ test("codex treats a subagent's prompt as a system prompt", () => {
   assert.equal(fixtureEvent("prompt.submit", "UserPromptSubmit-subagent.json").origin, "system");
 });
 
-const EXPECTED: Record<CanonicalEvent, Record<ResultShape, string>> = {
+const EXPECTED: Record<Exclude<CanonicalEvent, "turn.stop">, Record<ResultShape, string>> = {
   "prompt.submit": {
     empty: "",
     context: '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"first\\n\\nsecond"}}',
@@ -93,7 +95,7 @@ const EXPECTED: Record<CanonicalEvent, Record<ResultShape, string>> = {
   },
 };
 
-for (const event of CANONICAL_EVENTS) {
+for (const event of EXISTING_EVENTS) {
   test(`codex renders every result shape for ${event}`, () => {
     const parsed = fixtureEvent(event);
     for (const [shape, result] of Object.entries(RESULT_SHAPES) as [ResultShape, HubResult][]) {
@@ -112,7 +114,7 @@ const UNIVERSAL = ["continue", "stopReason", "suppressOutput", "systemMessage"];
  * PostToolUseCommandOutputWire schema.rs:147-156. hookSpecificOutput:
  * schema.rs:445-450, 399-404, 245-256 and 232-240 respectively.
  */
-const ALLOWED: Record<CanonicalEvent, { top: string[]; specific: string[] }> = {
+const ALLOWED: Record<Exclude<CanonicalEvent, "turn.stop">, { top: string[]; specific: string[] }> = {
   "prompt.submit": {
     top: [...UNIVERSAL, "decision", "reason", "hookSpecificOutput"],
     specific: ["hookEventName", "additionalContext"],
@@ -135,7 +137,7 @@ const MIXED: HubResult = {
 };
 
 test("codex output only ever holds keys the Codex structs accept", () => {
-  for (const event of CANONICAL_EVENTS) {
+  for (const event of EXISTING_EVENTS) {
     const parsed = fixtureEvent(event);
     const allowed = ALLOWED[event];
     for (const result of [...Object.values(RESULT_SHAPES), MIXED]) {
@@ -171,7 +173,7 @@ test("codex renders a block with its notice and drops the context", () => {
 });
 
 test("codex sample payloads parse back into their event", () => {
-  for (const event of CANONICAL_EVENTS) {
+  for (const event of EXISTING_EVENTS) {
     const sample = codex.sample(event, "hello");
     assert.equal(sample.hook_event_name, codex.nativeEvents[event]);
     assert.ok(parseOrFail(codex, event, sample));

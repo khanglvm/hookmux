@@ -15,7 +15,9 @@ import {
   readFixture,
 } from "./helpers.ts";
 
-const FIXTURE: Record<CanonicalEvent, string> = {
+const EXISTING_EVENTS = CANONICAL_EVENTS.filter((event) => event !== "turn.stop");
+
+const FIXTURE: Record<Exclude<CanonicalEvent, "turn.stop">, string> = {
   "prompt.submit": "UserPromptSubmit.json",
   "session.start": "SessionStart.json",
   "tool.before": "PreToolUse.json",
@@ -52,7 +54,7 @@ test("claude-code marks task notifications as system prompts and rejects non-obj
   assert.equal(claudeCode.parse("prompt.submit", [1], {}), null);
 });
 
-const EXPECTED: Record<CanonicalEvent, Record<ResultShape, string>> = {
+const EXPECTED: Record<Exclude<CanonicalEvent, "turn.stop">, Record<ResultShape, string>> = {
   "prompt.submit": {
     empty: "",
     context: '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"first\\n\\nsecond"}}',
@@ -86,7 +88,7 @@ const EXPECTED: Record<CanonicalEvent, Record<ResultShape, string>> = {
   },
 };
 
-for (const event of CANONICAL_EVENTS) {
+for (const event of EXISTING_EVENTS) {
   test(`claude-code renders every result shape for ${event}`, () => {
     const parsed = parseOrFail(claudeCode, event, readFixture("claude-code", FIXTURE[event]));
     for (const [shape, result] of Object.entries(RESULT_SHAPES) as [
@@ -99,7 +101,7 @@ for (const event of CANONICAL_EVENTS) {
 }
 
 test("claude-code sample payloads parse back into their event", () => {
-  for (const event of CANONICAL_EVENTS) {
+  for (const event of EXISTING_EVENTS) {
     const parsed = parseOrFail(claudeCode, event, claudeCode.sample(event, "hello"));
     assert.equal(parsed.host.nativeEvent, claudeCode.nativeEvents[event]);
   }

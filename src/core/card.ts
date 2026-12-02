@@ -182,6 +182,7 @@ const FREQUENCY: [CanonicalEvent, string][] = [
   ["prompt.submit", "On every prompt"],
   ["tool.before", "Before every tool call"],
   ["tool.after", "After every tool call"],
+  ["turn.stop", "Before the agent finishes a turn"],
 ];
 
 function frequency(events: CanonicalEvent[]): string {

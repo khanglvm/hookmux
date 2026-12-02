@@ -13,6 +13,7 @@ import { cells, type FeatureTable } from "../core/features.ts";
 import {
   CANONICAL_EVENTS,
   type CanonicalEvent,
+  CONTEXT_EVENTS,
   type EffectKind,
   type HookEvent,
   type HubResult,
@@ -36,6 +37,7 @@ const NATIVE: Record<CanonicalEvent, string | null> = {
   "session.start": "SessionStart",
   "tool.before": "PreToolUse",
   "tool.after": "PostToolUse",
+  "turn.stop": "Stop",
 };
 
 /**
@@ -52,6 +54,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
   "session.start": ["inject", "notify"],
   "tool.before": ["inject", "block", "notify"],
   "tool.after": ["inject", "block", "notify"],
+  "turn.stop": ["block"],
 };
 
 /**
@@ -69,11 +72,14 @@ const HOST_FEATURES: FeatureTable = {
   "host.version": cells(false, ...CANONICAL_EVENTS),
   "prompt.origin": cells(true, "prompt.submit"),
   "tool.file-path": cells(false, "tool.before", "tool.after"),
-  "inject.markup": cells(null, ...CANONICAL_EVENTS),
-  "inject.inline": cells(false, ...CANONICAL_EVENTS),
+  "inject.markup": cells(null, ...CONTEXT_EVENTS),
+  "inject.inline": cells(false, ...CONTEXT_EVENTS),
   "inject.before-call": cells(null, "tool.before"),
-  "block.prevents": { ...cells(true, "prompt.submit", "tool.before"), ...cells(false, "tool.after") },
-  "block.reason-to-agent": { ...cells(null, "prompt.submit", "tool.before"), ...cells(true, "tool.after") },
+  "block.prevents": { ...cells(true, "prompt.submit", "tool.before", "turn.stop"), ...cells(false, "tool.after") },
+  "block.reason-to-agent": {
+    ...cells(null, "prompt.submit", "tool.before"),
+    ...cells(true, "tool.after", "turn.stop"),
+  },
   "block.suppress-prompt": cells(false, "prompt.submit"),
 };
 
@@ -216,6 +222,8 @@ export const codex: HostAdapter = {
       permission_mode: "default",
     };
     if (event === "session.start") return { ...base, source: "startup" };
+    if (event === "turn.stop")
+      return { ...base, stop_hook_active: false, last_assistant_message: "", turn_id: "hookmux-doctor-turn" };
     const turn = { ...base, turn_id: "hookmux-doctor-turn" };
     if (event === "prompt.submit") return { ...turn, prompt };
     const tool = { ...turn, tool_name: "Bash", tool_input: { command: "echo ok" }, tool_use_id: "hookmux-doctor-call" };

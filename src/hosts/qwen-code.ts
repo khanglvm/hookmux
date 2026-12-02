@@ -7,7 +7,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { cells, type FeatureTable } from "../core/features.ts";
-import { CANONICAL_EVENTS, type CanonicalEvent, type EffectKind, type Origin } from "../core/types.ts";
+import { type CanonicalEvent, CONTEXT_EVENTS, type EffectKind, type Origin } from "../core/types.ts";
 import { claudeStyleAdapter } from "./claude-style.ts";
 import type { HostAdapter } from "./types.ts";
 
@@ -21,6 +21,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
   "session.start": ["inject", "notify"],
   "tool.before": ["inject", "block", "notify"],
   "tool.after": ["inject", "block", "notify"],
+  "turn.stop": [],
 };
 
 /**
@@ -35,11 +36,11 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
  * Unknown: inline limits and who sees a block reason.
  */
 const HOST_FEATURES: FeatureTable = {
-  "host.version": cells(false, ...CANONICAL_EVENTS),
+  "host.version": cells(false, ...CONTEXT_EVENTS),
   "prompt.origin": cells(true, "prompt.submit"),
   "tool.file-path": cells(true, "tool.before", "tool.after"),
-  "inject.markup": cells(false, ...CANONICAL_EVENTS),
-  "inject.inline": cells(null, ...CANONICAL_EVENTS),
+  "inject.markup": cells(false, ...CONTEXT_EVENTS),
+  "inject.inline": cells(null, ...CONTEXT_EVENTS),
   "inject.before-call": cells(false, "tool.before"),
   "block.prevents": { ...cells(true, "prompt.submit", "tool.before"), ...cells(false, "tool.after") },
   "block.reason-to-agent": cells(null, "prompt.submit", "tool.before", "tool.after"),

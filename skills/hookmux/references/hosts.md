@@ -14,6 +14,7 @@ Context limit: 10000 characters.
 | `session.start` | `SessionStart`  | inject        |
 | `tool.before`   | `PreToolUse`    | block         |
 | `tool.after`    | none            | none          |
+| `turn.stop`     | `Stop`          | block         |
 
 ## Claude Code (`claude-code`)
 
@@ -25,6 +26,7 @@ Context limit: 10000 characters.
 | `session.start` | `SessionStart`     | inject, notify        |
 | `tool.before`   | `PreToolUse`       | inject, block, notify |
 | `tool.after`    | `PostToolUse`      | inject, block, notify |
+| `turn.stop`     | `Stop`             | block                 |
 
 ## CodeBuddy Code (`codebuddy`)
 
@@ -36,6 +38,7 @@ Context limit: 10000 characters.
 | `session.start` | `SessionStart`     | inject, notify        |
 | `tool.before`   | `PreToolUse`       | inject, block, notify |
 | `tool.after`    | `PostToolUse`      | inject, notify        |
+| `turn.stop`     | none               | none                  |
 
 ## Codex (`codex`)
 
@@ -47,6 +50,7 @@ Context limit: 10000 characters.
 | `session.start` | `SessionStart`     | inject, notify        |
 | `tool.before`   | `PreToolUse`       | inject, block, notify |
 | `tool.after`    | `PostToolUse`      | inject, block, notify |
+| `turn.stop`     | `Stop`             | block                 |
 
 ## Factory Droid (`droid`)
 
@@ -58,6 +62,7 @@ Context limit: 10000 characters.
 | `session.start` | `SessionStart`     | inject, notify        |
 | `tool.before`   | `PreToolUse`       | block, notify         |
 | `tool.after`    | `PostToolUse`      | inject, block, notify |
+| `turn.stop`     | none               | none                  |
 
 ## Gemini CLI (`gemini-cli`)
 
@@ -69,6 +74,7 @@ Context limit: 10000 characters.
 | `session.start` | `SessionStart` | inject, notify        |
 | `tool.before`   | `BeforeTool`   | block, notify         |
 | `tool.after`    | `AfterTool`    | inject, block, notify |
+| `turn.stop`     | none           | none                  |
 
 ## opencode (`opencode`)
 
@@ -80,6 +86,7 @@ Context limit: 10000 characters.
 | `session.start` | `event`               | inject, notify |
 | `tool.before`   | `tool.execute.before` | block, notify  |
 | `tool.after`    | `tool.execute.after`  | inject, notify |
+| `turn.stop`     | none                  | none           |
 
 ## Qoder CLI (`qoder`)
 
@@ -91,6 +98,7 @@ Context limit: 10000 characters.
 | `session.start` | `SessionStart`     | inject, notify        |
 | `tool.before`   | `PreToolUse`       | inject, block, notify |
 | `tool.after`    | `PostToolUse`      | inject, notify        |
+| `turn.stop`     | none               | none                  |
 
 ## Qwen Code (`qwen-code`)
 
@@ -102,6 +110,7 @@ Context limit: 10000 characters.
 | `session.start` | `SessionStart`     | inject, notify        |
 | `tool.before`   | `PreToolUse`       | inject, block, notify |
 | `tool.after`    | `PostToolUse`      | inject, block, notify |
+| `turn.stop`     | none               | none                  |
 
 ## Feature matrix
 
@@ -187,3 +196,17 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 - Gemini CLI, `inject.markup`: < and > are escaped and the context is wrapped in hook_context tags.
 - opencode, `tool.file-path`: apply_patch edits carry patch text, not a file path.
 - Qwen Code, `inject.markup`: < and > in added context are escaped.
+
+### `turn.stop`
+
+| Host           | `host.version` | `inject.markup` | `inject.inline` | `block.prevents` | `block.reason-to-agent` |
+| -------------- | -------------- | --------------- | --------------- | ---------------- | ----------------------- |
+| Antigravity    | no             | no              | no              | yes              | yes                     |
+| Claude Code    | no             | no              | no              | yes              | yes                     |
+| CodeBuddy Code | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Codex          | no             | no              | no              | yes              | yes                     |
+| Factory Droid  | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Gemini CLI     | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| opencode       | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Qoder CLI      | n/a            | n/a             | n/a             | n/a              | n/a                     |
+| Qwen Code      | n/a            | n/a             | n/a             | n/a              | n/a                     |

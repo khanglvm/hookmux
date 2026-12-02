@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { cells, type FeatureTable } from "../core/features.ts";
-import { CANONICAL_EVENTS, type CanonicalEvent, type EffectKind } from "../core/types.ts";
+import { type CanonicalEvent, CONTEXT_EVENTS, type EffectKind } from "../core/types.ts";
 import { CLAUDE_EVENTS, claudeLayout, claudeStyleAdapter } from "./claude-style.ts";
 import { ConfigEditError, installEntries, installedEvents, readEventNames, uninstallEntries } from "./json-config.ts";
 import type { ConfigChange, HostAdapter, HostConfigEditor, HubEntry } from "./types.ts";
@@ -26,6 +26,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
   "session.start": ["inject", "notify"],
   "tool.before": ["block", "notify"],
   "tool.after": ["inject", "block", "notify"],
+  "turn.stop": [],
 };
 
 /**
@@ -40,7 +41,7 @@ const SUPPORTS: Record<CanonicalEvent, EffectKind[]> = {
  * so inject.before-call is derived.
  */
 const HOST_FEATURES: FeatureTable = {
-  "host.version": cells(false, ...CANONICAL_EVENTS),
+  "host.version": cells(false, ...CONTEXT_EVENTS),
   "prompt.origin": cells(false, "prompt.submit"),
   "tool.file-path": cells(false, "tool.before", "tool.after"),
   "inject.markup": cells(null, "prompt.submit", "session.start", "tool.after"),
@@ -98,7 +99,10 @@ function definedEvents(f: DroidFiles): { root: Set<string>; settings: Set<string
 /** Events to add to settings.json: those it already defines and the active root file does not. */
 function settingsOwned(f: DroidFiles, events: CanonicalEvent[]): CanonicalEvent[] {
   const defined = definedEvents(f);
-  return events.filter((e) => !defined.root.has(CLAUDE_EVENTS[e]) && defined.settings.has(CLAUDE_EVENTS[e]));
+  return events.filter((e) => {
+    const native = CLAUDE_EVENTS[e];
+    return native !== null && !defined.root.has(native) && defined.settings.has(native);
+  });
 }
 
 /** One change report for both files; `file` names each file that was written. */
@@ -128,7 +132,7 @@ const config: HostConfigEditor = {
     }
     const found = new Set([
       ...installedEvents(f.activeRoot, launcher, rootLayout),
-      ...installedEvents(f.settingsJson, launcher, settingsLayout).filter((e) => !shadowed.has(CLAUDE_EVENTS[e])),
+      ...installedEvents(f.settingsJson, launcher, settingsLayout).filter((e) => !shadowed.has(CLAUDE_EVENTS[e] ?? "")),
     ]);
     return (Object.keys(CLAUDE_EVENTS) as CanonicalEvent[]).filter((e) => found.has(e));
   },

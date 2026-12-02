@@ -14,12 +14,13 @@ import { installEntries, installedEvents, type JsonHookLayout, uninstallEntries 
 import type { HostAdapter, HostConfigEditor } from "./types.ts";
 
 /** The native event names every Claude-style client shares. */
-export const CLAUDE_EVENTS: Readonly<Record<CanonicalEvent, string>> = {
+export const CLAUDE_EVENTS = {
   "prompt.submit": "UserPromptSubmit",
   "session.start": "SessionStart",
   "tool.before": "PreToolUse",
   "tool.after": "PostToolUse",
-};
+  "turn.stop": null,
+} as const satisfies Readonly<Record<CanonicalEvent, string | null>>;
 
 /** hookmux's context budget on these clients, the same as Claude Code's cap. */
 const DEFAULT_CONTEXT_CHARS = 10_000;
@@ -84,6 +85,7 @@ function denyTool(native: string, reason: string): Record<string, unknown> {
 export function renderClaudeStyle(spec: ClaudeStyleSpec, result: HubResult, event: HookEvent): string {
   const supports = spec.supports[event.name];
   const native = CLAUDE_EVENTS[event.name];
+  if (native === null) return "";
   const out: Record<string, unknown> = {};
   if (result.notices.length > 0 && supports.includes("notify")) {
     out.systemMessage = result.notices.map((n) => n.text).join("\n");

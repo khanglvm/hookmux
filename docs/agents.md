@@ -13,7 +13,7 @@ This page is for a coding agent that builds, tests and installs hookmux plugins 
 
 Use this order. Each step ends when its check passes.
 
-1. Write down the event (`prompt.submit`, `session.start`, `tool.before` or `tool.after`), the trigger, the near misses that must stay silent, the effect (`inject`, `block` or `notify`) and the phase (`guard` to block, `route` to suggest, `enrich` for context added every time). Check in [Supported agents](hosts.md) that the person's agent supports the effect on that event.
+1. Write down the event (`prompt.submit`, `session.start`, `tool.before`, `tool.after` or `turn.stop`), the trigger, the near misses that must stay silent, the effect (`inject`, `block` or `notify`) and the phase (`guard` to block, `route` to suggest, `enrich` for context added every time). Check in [Supported agents](hosts.md) that the person's agent supports the effect on that event.
 2. Run `hookmux list --json`. If an installed plugin already covers the request, change it with an `[override.<id>]` table in `~/.hookmux/config.toml` instead of adding a near-duplicate.
 3. Run `hookmux new <id>` with a lowercase, dash-separated id. It writes `plugin.toml` and `tests.toml` in `./<id>/`. Add `--dir <path>` to put it elsewhere and `--event <event>` to pick the event.
 4. Write the checks, cheapest first: `regex`, `keywords` and `regex_groups` for prompt text; `tool`, `cwd_glob`, `path_exists`, `host` or `origin` for context. Add an exempt check for each near miss and write `when` as `trigger and not exempt`. Use a model-backed kind (`classify`) only when rules cannot express the trigger, and always set `when_degraded`. Use a `script` check last. Done when `hookmux validate <dir>` reports no problems.

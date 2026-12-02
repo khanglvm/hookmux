@@ -9,7 +9,7 @@ hookmux is a hook multiplexer for coding agents. It writes one command hook per 
 3. `src/core/engine.ts` evaluates plugins from the compiled snapshot (`registry.json`, built by `src/load/`), cheapest check tier first, with three-valued logic.
 4. `src/core/compose.ts` merges the results; the adapter's `render` prints the client's JSON, or nothing.
 
-Canonical events: `prompt.submit`, `session.start`, `tool.before`, `tool.after`. Each adapter maps them to native names and declares the effects it supports per event.
+Canonical events: `prompt.submit`, `session.start`, `tool.before`, `tool.after`, `turn.stop`. Each adapter maps them to native names and declares the effects it supports per event.
 
 ## Where things live
 

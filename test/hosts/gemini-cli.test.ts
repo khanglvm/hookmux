@@ -16,14 +16,16 @@ import {
   readFixture,
 } from "./helpers.ts";
 
-const FIXTURE: Record<CanonicalEvent, string> = {
+const EXISTING_EVENTS = CANONICAL_EVENTS.filter((event) => event !== "turn.stop");
+
+const FIXTURE: Record<Exclude<CanonicalEvent, "turn.stop">, string> = {
   "prompt.submit": "BeforeAgent.json",
   "session.start": "SessionStart.json",
   "tool.before": "BeforeTool.json",
   "tool.after": "AfterTool.json",
 };
 
-function fixtureEvent(event: CanonicalEvent) {
+function fixtureEvent(event: Exclude<CanonicalEvent, "turn.stop">) {
   return parseOrFail(geminiCli, event, readFixture("gemini-cli", FIXTURE[event]));
 }
 
@@ -73,7 +75,7 @@ test("gemini-cli maps built-in tool names and passes others through", () => {
   }
 });
 
-const EXPECTED: Record<CanonicalEvent, Record<ResultShape, string>> = {
+const EXPECTED: Record<Exclude<CanonicalEvent, "turn.stop">, Record<ResultShape, string>> = {
   "prompt.submit": {
     empty: "",
     context: '{"hookSpecificOutput":{"hookEventName":"BeforeAgent","additionalContext":"first\\n\\nsecond"}}',
@@ -104,7 +106,7 @@ const EXPECTED: Record<CanonicalEvent, Record<ResultShape, string>> = {
   },
 };
 
-for (const event of CANONICAL_EVENTS) {
+for (const event of EXISTING_EVENTS) {
   test(`gemini-cli renders every result shape for ${event}`, () => {
     const parsed = fixtureEvent(event);
     for (const [shape, result] of Object.entries(RESULT_SHAPES) as [ResultShape, HubResult][]) {
@@ -119,7 +121,7 @@ test("gemini-cli renders a JSON object or nothing, never plain text", () => {
     notices: RESULT_SHAPES.notice.notices,
     block: RESULT_SHAPES.block.block,
   };
-  for (const event of CANONICAL_EVENTS) {
+  for (const event of EXISTING_EVENTS) {
     for (const result of [...Object.values(RESULT_SHAPES), mixed]) {
       const text = geminiCli.render(result, fixtureEvent(event));
       if (text === "") continue;
@@ -135,7 +137,7 @@ test("gemini-cli renders a JSON object or nothing, never plain text", () => {
 });
 
 test("gemini-cli sample payloads parse back into their event", () => {
-  for (const event of CANONICAL_EVENTS) {
+  for (const event of EXISTING_EVENTS) {
     const sample = geminiCli.sample(event, "hello");
     assert.equal(sample.hook_event_name, geminiCli.nativeEvents[event]);
     assert.ok(parseOrFail(geminiCli, event, sample));

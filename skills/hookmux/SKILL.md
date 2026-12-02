@@ -25,7 +25,7 @@ References, loaded when a step names them:
 
 Write down four values:
 
-- Event: `prompt.submit`, `session.start`, `tool.before` or `tool.after`.
+- Event: `prompt.submit`, `session.start`, `tool.before`, `tool.after` or `turn.stop`.
 - Trigger: what makes it fire, and the near misses that must stay silent.
 - Effect: `inject` (context for the agent), `block`, or `notify` (a message for the user).
 - Phase: `guard` for a block, `route` for a suggestion, `enrich` for context added every time.
