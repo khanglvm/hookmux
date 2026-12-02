@@ -1,6 +1,6 @@
 // The hook run: read the host payload, evaluate plugins, print the host's
 // output. It must never break the agent client. Every failure path, including a
-// deadline overrun, prints nothing (a valid no-op on every host) and exits 0.
+// deadline overrun, exits 0. An unreadable tool call can produce a guard denial.
 // Logging and state writes happen after stdout is written, so they cannot delay
 // or change what the client receives.
 
@@ -170,20 +170,23 @@ async function run(): Promise<void> {
     const adapter = getAdapter(args.host);
     if (!adapter || !CANONICAL_EVENTS.includes(args.event as CanonicalEvent)) return finish();
     const event = args.event as CanonicalEvent;
-    const input = await readStdin(MAX_STDIN_BYTES, DEFAULT_DEADLINE_MS);
     const registry = await loadRegistry(paths);
     // Security: a session can set its hooks' environment through project settings, so HOOKMUX_DISABLE=1
     // switches off every plugin except guards; it must not be a way for an agent to lift a guard.
     const specs = activeSpecs(registry, adapter.id, process.env.HOOKMUX_DISABLE === "1");
     let payload: unknown;
     try {
-      payload = JSON.parse(input);
+      payload = JSON.parse(await readStdin(MAX_STDIN_BYTES, DEFAULT_DEADLINE_MS));
     } catch {
-      errors.push("stdin is not JSON");
+      errors.push("could not read a JSON hook payload");
+      output = denyUnreadableToolCall(adapter, event, specs);
       return;
     }
     hookEvent = adapter.parse(event, payload, process.env) ?? undefined;
-    if (!hookEvent) return;
+    if (!hookEvent || (event === "tool.before" && !hookEvent.tool)) {
+      output = denyUnreadableToolCall(adapter, event, specs);
+      return;
+    }
     const offNotice = event === "session.start" ? offPluginsNotice(registry) : null;
     const confirmation = promoteConfirmation(adapter, registry, hookEvent);
     // Before the early return below, so an approval is seen even when no plugin listens to prompts.
@@ -218,6 +221,25 @@ async function run(): Promise<void> {
     if (granted && output === granted.output) storeGrant(paths.grants, granted);
     afterOutput(paths, args, performance.now() - started, hookEvent, result, output, errors);
   }
+}
+
+// No tool matcher can verify a call whose name is unreadable. An active
+// blocking guard must not become an allow decision at the host boundary.
+function denyUnreadableToolCall(adapter: HostAdapter, event: CanonicalEvent, specs: PluginSpec[]): string {
+  if (event !== "tool.before" || !adapter.supports[event].includes("block")) return "";
+  const envelope = adapter.parse(event, {}, process.env);
+  if (!envelope) return "";
+  const guard = selectPlugins(envelope, specs).find(
+    (plugin) => !plugin.shadow && plugin.phase === "guard" && plugin.effects.some((e) => e.effect === "block"),
+  );
+  if (!guard) return "";
+  const result = emptyResult();
+  result.block = {
+    pluginId: guard.id,
+    suppressOriginalPrompt: false,
+    reason: "Hookmux could not verify the tool call because its payload was unreadable.",
+  };
+  return adapter.render(result, envelope);
 }
 
 /** Runs the active plugins for this event under the hub deadline. */
