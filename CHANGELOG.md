@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/khanglvm/hookmux/compare/v0.4.1...v0.4.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* reject blank tool names and invalid hook encoding ([30d9e02](https://github.com/khanglvm/hookmux/commit/30d9e02439d60db97a7bfa950a76bf52076e81b6))
+
 ## [0.4.1](https://github.com/khanglvm/hookmux/compare/v0.4.0...v0.4.1) (2026-12-02)
 
 
