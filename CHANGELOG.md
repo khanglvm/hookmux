@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/khanglvm/hookmux/compare/v0.3.0...v0.4.0) (2026-12-02)
+
+
+### Features
+
+* support turn stop hooks on Claude, Codex and Antigravity ([1eb4e93](https://github.com/khanglvm/hookmux/commit/1eb4e93355f24c5f1e8fb2e4bd44eee341187d95))
+
 ## [0.3.0](https://github.com/khanglvm/hookmux/compare/v0.2.0...v0.3.0) (2026-12-02)
 
 
