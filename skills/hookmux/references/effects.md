@@ -14,6 +14,7 @@ A plugin lists its effects as `[[then]]` tables with an `effect` key.
 
 | Host           | `prompt.submit`       | `session.start` | `tool.before`         | `tool.after`          |
 | -------------- | --------------------- | --------------- | --------------------- | --------------------- |
+| Antigravity    | inject, block         | inject          | block                 | not available         |
 | Claude Code    | inject, block, notify | inject, notify  | inject, block, notify | inject, block, notify |
 | CodeBuddy Code | inject, block, notify | inject, notify  | inject, block, notify | inject, notify        |
 | Codex          | inject, block, notify | inject, notify  | inject, block, notify | inject, block, notify |

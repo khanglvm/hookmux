@@ -1,6 +1,6 @@
 # hookmux
 
-hookmux lets you write a hook for coding agents once, as a small plugin, and run it in Claude Code, Codex, Gemini CLI, Qwen Code, Factory Droid, Qoder CLI, CodeBuddy Code and opencode. It is for people who use more than one agent, or who maintain a hook and want it to work in all of them.
+hookmux lets you write a hook for coding agents once, as a small plugin, and run it in Claude Code, Codex, Gemini CLI, Qwen Code, Factory Droid, Qoder CLI, CodeBuddy Code, opencode and Antigravity. It is for people who use more than one agent, or who maintain a hook and want it to work in all of them.
 
 A hook is a command an agent runs at fixed moments: when you send a prompt, when a session starts, and before or after the agent uses a tool. What the command prints back can add a note to what the agent reads, stop the prompt or the tool call, or show you a message.
 

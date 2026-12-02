@@ -3,7 +3,7 @@
 // turns the plugin on only while the plugin still matches the card.
 
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { getAdapter } from "../../src/hosts/index.ts";
@@ -54,6 +54,24 @@ test("promote without a terminal prints the card and the code, and turns nothing
   assert.match(stdout, /Do not answer for them/);
   assert.equal(await statusOf(sb), "untrusted");
   assert.equal(readCard(homePaths(sb.home).cards, "moodboard")?.code, code);
+});
+
+test("Antigravity prints the approval card and leaves approval to the person's terminal", async (t) => {
+  const sb = sandbox();
+  t.after(() => rmSync(sb.dir, { recursive: true, force: true }));
+  assert.equal((await cli(sb, "add", moodboardCopy(sb))).code, 0);
+  for (const marker of ["ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID"]) {
+    const marked = { ...sb, env: { ...sb.env, [marker]: "test" } };
+    const asked = await cli(marked, "promote", "moodboard");
+    assert.equal(asked.code, 3);
+    assert.match(asked.stdout, /Approval code: [A-HJ-NP-Z2-9]{4}/);
+    assert.match(asked.stdout, /in their own terminal/);
+  }
+  const card = readCard(homePaths(sb.home).cards, "moodboard");
+  assert.ok(card);
+  assert.equal(await prompt(sb, `approve ${card.code}`, { host: "antigravity" }), null);
+  assert.equal((await cli(sb, "promote", "moodboard", "--confirm", card.code)).code, 3);
+  assert.equal(await statusOf(sb), "untrusted");
 });
 
 test("the person's reply is seen by the hub, and confirm then turns the plugin on once", async () => {

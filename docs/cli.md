@@ -41,7 +41,7 @@ hookmux init [--host <id>]... [--yes] [--no-skill] [--no-bundled] [--timeout <se
 | `--no-bundled`    | Do not install the plugins bundled with hookmux          |
 | `--timeout <sec>` | Agent-side timeout for new hub entries. Default 10       |
 
-The agent ids are `claude-code`, `codex`, `gemini-cli`, `qwen-code`, `droid`, `qoder`, `codebuddy` and `opencode`. Without a terminal, pass `--host` or `--yes`; a re-run then updates the agents already wired. `init` exits 1 when it wires no agent.
+The agent ids are `claude-code`, `codex`, `gemini-cli`, `qwen-code`, `droid`, `qoder`, `codebuddy`, `opencode` and `antigravity`. Without a terminal, pass `--host` or `--yes`; a re-run then updates the agents already wired. `init` exits 1 when it wires no agent.
 
 ### uninstall
 
@@ -168,6 +168,8 @@ For a plugin author's published install line. Sets up hookmux when it is not set
 
 At your terminal it asks which clients to wire and shows each plugin's card for a `y`. Run by an agent, it wires the client that is running it, prints the card and a code, and exits 3; you approve by replying with the code. With no terminal and no agent marker, name the client with `--host`, or it exits 2.
 
+If Antigravity prints the card, run `hookmux promote <id>` in your own terminal to approve.
+
 | Flag            | Meaning                                |
 | --------------- | -------------------------------------- |
 | `--plugin <id>` | Install only these plugins. Repeatable |
@@ -184,6 +186,8 @@ hookmux promote <id> --confirm <code>
 ```
 
 Shows the plugin's card (what it can do and where it came from), asks you to confirm, then trusts its current content and capabilities and clears its shadow flag. It never accepts `--yes`. In your own terminal it asks you to type `y`. From an agent client, or a shell with no terminal, it prints the card and a four-character code and exits 3: you approve by replying `approve <code>` in your own message, and `--confirm <code>` then turns the plugin on if it is unchanged since the card. The card expires after 30 minutes, and a relayed approval never grants `--standing`. Exit codes: 0 done, 1 refused or failed, 3 waiting for your reply.
+
+If Antigravity prints the card, use your own terminal for approval. Antigravity prompts do not confirm codes.
 
 | Flag               | Meaning                                                                                                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

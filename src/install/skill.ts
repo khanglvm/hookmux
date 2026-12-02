@@ -22,6 +22,7 @@ export function installSkill(skillDir: string, adapters: HostAdapter[]): SkillRe
     if (!adapter.skills) continue;
     const target = join(adapter.skills.global, SKILL_FOLDER);
     try {
+      adapter.skills.validate?.();
       const temp = `${target}.tmp-${process.pid}`;
       mkdirSync(dirname(target), { recursive: true });
       rmSync(temp, { recursive: true, force: true });

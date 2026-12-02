@@ -28,6 +28,9 @@ export const AGENT_ENV_MARKERS: readonly string[] = [
   // opencode-ai 1.19.6, packages/opencode/src/index.ts: set on its own process before any
   // session starts, and the bash tool builds its child env from that process env.
   "OPENCODE",
+  // Antigravity CLI 1.5.22: both seen in the env of a run_command step in a live run.
+  "ANTIGRAVITY_AGENT",
+  "ANTIGRAVITY_CONVERSATION_ID",
 ];
 
 /** The client each marker belongs to, so `install` can wire the client that is running it. */
@@ -42,6 +45,8 @@ const MARKER_HOST: Readonly<Record<string, string>> = {
   CODEX_VERSION: "codex",
   GEMINI_CLI: "gemini-cli",
   OPENCODE: "opencode",
+  ANTIGRAVITY_AGENT: "antigravity",
+  ANTIGRAVITY_CONVERSATION_ID: "antigravity",
 };
 
 /** The first agent marker present in `env`, or undefined when there is none. */

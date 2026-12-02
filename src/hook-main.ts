@@ -187,7 +187,7 @@ async function run(): Promise<void> {
     const offNotice = event === "session.start" ? offPluginsNotice(registry) : null;
     const confirmation = promoteConfirmation(adapter, registry, hookEvent);
     // Before the early return below, so an approval is seen even when no plugin listens to prompts.
-    const approvals = relayApprovals(paths, hookEvent);
+    const approvals = adapter.relayApproval === false ? [] : relayApprovals(paths, hookEvent);
     const hasPlugins = selectPlugins(hookEvent, specs).length > 0 || offNotice !== null;
     if (!hasPlugins && approvals.length === 0) {
       if (confirmation) {

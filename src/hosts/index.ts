@@ -1,5 +1,6 @@
 // All built-in host adapters, by id.
 
+import { antigravity } from "./antigravity.ts";
 import { claudeCode } from "./claude-code.ts";
 import { codebuddy } from "./codebuddy.ts";
 import { codex } from "./codex.ts";
@@ -19,6 +20,7 @@ export const ADAPTERS: Readonly<Record<string, HostAdapter>> = {
   [qoder.id]: qoder,
   [codebuddy.id]: codebuddy,
   [opencode.id]: opencode,
+  [antigravity.id]: antigravity,
 };
 
 export function getAdapter(id: string): HostAdapter | undefined {

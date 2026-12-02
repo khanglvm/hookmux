@@ -1,6 +1,6 @@
 # Supported agents
 
-hookmux works with eight coding agents. Each has an adapter in `src/hosts/` that turns the agent's hook payload into a hookmux event, renders the result in the agent's output format, and edits the agent's hook config.
+hookmux works with nine coding agents. Each has an adapter in `src/hosts/` that turns the agent's hook payload into a hookmux event, renders the result in the agent's output format, and edits the agent's hook config.
 
 Plugins never see these formats. This page covers the behaviour that differs between agents: where each keeps its config, how its events map, what it can and cannot do, and how well each adapter has been tested. `hookmux schema --json` prints the effects each agent supports on each event and the native event names, and the [effects reference](../skills/hookmux/references/effects.md) shows them as a table.
 
@@ -14,6 +14,7 @@ Plugins never see these formats. This page covers the behaviour that differs bet
 | Qoder CLI      | `qoder`       | `~/.qoder/settings.json`                   |
 | CodeBuddy Code | `codebuddy`   | `~/.codebuddy/settings.json`               |
 | opencode       | `opencode`    | `~/.config/opencode/plugins/hookmux.js`    |
+| Antigravity    | `antigravity` | `~/.gemini/config/plugins/hookmux/`        |
 
 Some agents move their config folder with an environment variable, and the section for each agent says which. Each section also says what the adapter was written from and whether it was run against the real client.
 
@@ -29,6 +30,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 | Host           | `host.version` | `prompt.origin` | `inject.markup` | `inject.inline` | `block.prevents` | `block.reason-to-agent` | `block.suppress-prompt` |
 | -------------- | -------------- | --------------- | --------------- | --------------- | ---------------- | ----------------------- | ----------------------- |
+| Antigravity    | no             | no              | ?               | ?               | yes              | no                      | ?                       |
 | Claude Code    | no             | yes             | yes             | yes             | yes              | no                      | yes                     |
 | CodeBuddy Code | no             | no              | ?               | ?               | yes              | no                      | no                      |
 | Codex          | no             | yes             | ?               | no              | yes              | ?                       | no                      |
@@ -38,6 +40,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 | Qoder CLI      | no             | no              | ?               | ?               | yes              | ?                       | no                      |
 | Qwen Code      | no             | yes             | no              | ?               | yes              | ?                       | no                      |
 
+- Antigravity, `block.reason-to-agent`: A blocked prompt's reason is shown to the person only.
 - Claude Code, `block.reason-to-agent`: On a prompt the reason is shown to the user only.
 - CodeBuddy Code, `block.reason-to-agent`: A blocked prompt's reason is shown to the user only.
 - Codex, `inject.inline`: Context over about 2,500 tokens is saved to a file and the model sees a preview.
@@ -48,6 +51,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 | Host           | `host.version` | `inject.markup` | `inject.inline` |
 | -------------- | -------------- | --------------- | --------------- |
+| Antigravity    | no             | ?               | ?               |
 | Claude Code    | no             | yes             | yes             |
 | CodeBuddy Code | no             | ?               | ?               |
 | Codex          | no             | ?               | no              |
@@ -65,6 +69,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 | Host           | `host.version` | `tool.file-path` | `inject.markup` | `inject.inline` | `inject.before-call` | `block.prevents` | `block.reason-to-agent` |
 | -------------- | -------------- | ---------------- | --------------- | --------------- | -------------------- | ---------------- | ----------------------- |
+| Antigravity    | no             | yes              | no              | no              | no                   | yes              | yes                     |
 | Claude Code    | no             | yes              | yes             | yes             | yes                  | yes              | yes                     |
 | CodeBuddy Code | no             | yes              | ?               | ?               | ?                    | yes              | ?                       |
 | Codex          | no             | no               | ?               | no              | ?                    | yes              | ?                       |
@@ -85,6 +90,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 | Host           | `host.version` | `tool.file-path` | `inject.markup` | `inject.inline` | `block.prevents` | `block.reason-to-agent` |
 | -------------- | -------------- | ---------------- | --------------- | --------------- | ---------------- | ----------------------- |
+| Antigravity    | n/a            | n/a              | n/a             | n/a             | n/a              | n/a                     |
 | Claude Code    | no             | yes              | yes             | yes             | no               | yes                     |
 | CodeBuddy Code | no             | yes              | ?               | ?               | no               | no                      |
 | Codex          | no             | no               | ?               | no              | no               | yes                     |
@@ -104,10 +110,11 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 ## Approving a plugin
 
-An agent may install a plugin, but turning it on takes your answer (see [Trust](plugins.md#trust)). hookmux gets that answer in one of two ways, depending on the client and the command. `hookmux install`, and any command other than exactly `hookmux promote <id>`, always uses the code reply when an agent runs it.
+An agent may install a plugin. Turning it on takes your answer (see [Trust](plugins.md#trust)). When an agent runs `hookmux install`, hookmux prints an approval card and a code. The client determines how you can approve.
 
 - **Client prompt.** The client's own permission prompt asks you before the agent's `hookmux promote <id>` call runs. This needs a cited source saying that a hook's `ask` decision forces a prompt that no mode, rule or other hook can answer for you, and that the call is refused where no prompt can be shown. Only Claude Code and Qwen Code qualify so far. The hub asks only when it has a `tool.before` entry in the client, which it adds when an installed plugin listens to that event. Without one, the same command falls back to the code reply below.
-- **Code reply.** `promote` prints a card and a four-character code, and you send `approve <code>` as your next message. hookmux's own prompt hook reads it. This works anywhere the client reports prompts, but it is weaker evidence on clients that cannot say who wrote a prompt (`prompt.origin` is "no" in the table above): there, every prompt counts as yours.
+- **Code reply.** `promote` prints a card and a four-character code. Send `approve <code>` as your next message in a client that accepts code replies. hookmux reads it from the prompt hook. Some clients count every prompt as yours because they cannot identify who sent it.
+- **Terminal.** Run `hookmux promote <id>` in your own terminal to review and approve. Use this path when Antigravity prints the card.
 
 | Client (version)       | Does `ask` force a prompt before a tool call?                                                                                                                                                              | Approval path               |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
@@ -119,6 +126,7 @@ An agent may install a plugin, but turning it on takes your answer (see [Trust](
 | Factory Droid 1.16.0   | No. `ask` "does not allow the call: normal permissions apply, at every autonomy level".                                                                                                                    | Code reply                  |
 | Codex 0.167.1          | No. Its output parser rejects `ask` and counts the hook as failed.                                                                                                                                         | Code reply                  |
 | opencode 1.19.6        | No. Its `permission.ask` hook exists in the plugin types but nothing triggers it.                                                                                                                          | Code reply                  |
+| Antigravity CLI 1.5.22 | Its reference lists `ask` and `force_ask`. Neither was verified in headless or auto-approve mode.                                                                                                          | Terminal                    |
 
 A client moves to the client prompt only after a cited source says `ask` forces a prompt and that headless runs deny it. The table says whether a live run confirmed it; Qwen Code's rests on its docs alone. The code reply shows you the card in a notice only where the client shows notices on a prompt.
 
@@ -221,10 +229,32 @@ Written from the opencode source at v1.19.6 (`packages/opencode/src/plugin`, `se
 - Prompts in subagent sessions (sessions opencode creates with a parent) count as system prompts, not user prompts.
 - Tool names are lowercase (`bash`, `write`, `edit`, `read`, `apply_patch`) and map to `Bash`, `Write`, `Edit`, `Read` and `Edit`. File tools take `filePath`; hookmux also offers it as `tool.input.file_path`. `apply_patch` carries no file path.
 
+## Antigravity (`antigravity`)
+
+Written from the hooks reference bundled with Antigravity 2.36.0 (its `agy-customizations` skill) and run live on 2026-12-02 against the Antigravity CLI 1.5.22 runtime that T3 Code drives. Context at session start, context on a prompt, a blocked prompt and a blocked tool call all behaved as described below.
+
+- hookmux installs `~/.gemini/config/plugins/hookmux/` with a `plugin.json` and a `hooks.json` containing one named hook, `hookmux`. The config path must use real directories owned by your account, without group or world write access. If the plugin folder already exists, its manifest and hooks must match this hookmux installation before hookmux will update or remove it. Antigravity's plugin settings can switch it off.
+- Antigravity reads its config from `~/.gemini/config` unless it starts with `--gemini-dir`, and no environment variable moves it. T3 Code's managed runtime starts it with a folder of its own, `userdata/providers/antigravity/<id>/` under T3's data folder, and links that folder's `config/rules` and `config/skills` to `~/.gemini/config`. Link `config/plugins` the same way and hookmux runs in T3's Antigravity threads too; the live run used this link. Make the link only where no real `plugins` folder exists yet:
+
+  ```sh
+  ln -s ~/.gemini/config/plugins "<T3 data folder>/userdata/providers/antigravity/<id>/config/plugins"
+  ```
+
+- `SessionStart` is `session.start`, `PreInvocation` is `prompt.submit` and `PreToolUse` is `tool.before`. `PreInvocation` runs before every model call in a turn, so hookmux treats only the first call of a turn (`invocationNum` 0) as the prompt and answers the later calls with nothing. The prompt text is `lastUserInput`, the whole message the client sent, including any instructions the client wraps around it.
+- There is no `tool.after`. `PostToolUse` accepts only an empty answer and fails on any field, so hookmux adds no hook there, and context or a block after a tool call has nowhere to go.
+- hookmux drops notices, including `notify` fallbacks. Antigravity rejects a string for `systemMessage.metadata`, and hookmux has no verified output format for a notice.
+- Context goes in as a `systemMessage` step, which stays in the conversation for later turns.
+- A blocked prompt ends the turn before the model runs (`errorMessage` with `terminationBehavior: "terminate"`). You see the reason; the agent does not. T3 Code marks that turn as failed.
+- A blocked tool call is denied with `decision: "deny"`. The tool does not run, and the agent sees the reason.
+- Timeouts are in seconds. Payloads use camelCase, and the conversation id is the session id.
+- The built-in tools `run_command`, `read_file`, `write_file` and `edit_file` map to `Bash`, `Read`, `Write` and `Edit`. A command's `CommandLine` is also offered as `tool.input.command`, and the file tools' `Path` as `tool.input.file_path`. MCP and browser tools keep their own names.
+- hookmux treats a prompt as a system prompt when `rootConversationId` identifies a different conversation. A root prompt can come from an automated client, so Antigravity prompts cannot approve a plugin. Run `hookmux promote <id>` in your own terminal when Antigravity prints an approval card.
+- Antigravity's own safety reviewer treats changes under `~/.gemini/config` and to `hooks.json` files as sensitive, so an Antigravity agent that runs `hookmux init` or `hookmux sync` may be stopped for review. Run them from a terminal or another agent.
+
 ## Agents that already run Claude Code's hooks
 
 Cursor and Devin CLI read `~/.claude/settings.json` by default, so once hookmux is set up for Claude Code they run its entries too, reporting themselves as Claude Code. hookmux has no adapter of its own for them yet, and whether each one honours every output field is untested.
 
 ## Agent environment markers
 
-`hookmux promote` does not ask at a terminal when it sees the environment variables Claude Code, Codex, Gemini CLI or opencode set on the commands their agents run: it prints a card and a code instead. The other agents here document no such variable, so for them promote relies on its terminal check alone: a call from their agent has no terminal and gets the card and the code too.
+`hookmux promote` does not ask at a terminal when it sees the environment variables Claude Code, Codex, Gemini CLI or opencode set on the commands their agents run, or Antigravity's `ANTIGRAVITY_AGENT` and `ANTIGRAVITY_CONVERSATION_ID`: it prints a card and a code instead. The other agents here document no such variable, so for them promote relies on its terminal check alone: a call from their agent has no terminal and gets the card and the code too.

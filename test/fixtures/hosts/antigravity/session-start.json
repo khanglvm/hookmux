@@ -1,0 +1,10 @@
+{
+  "conversationId": "2cc5f0cd-a778-466c-a924-c36f64e7b6aa",
+  "rootConversationId": "2cc5f0cd-a778-466c-a924-c36f64e7b6aa",
+  "workspacePaths": ["/work/proj"],
+  "transcriptPath": "/home/me/.gemini/antigravity-cli/brain/2cc5f0cd-a778-466c-a924-c36f64e7b6aa/.system_generated/logs/transcript_full.jsonl",
+  "cwd": "/work/proj",
+  "modelName": "gemini-4-neon-low",
+  "lastUserInput": "Run the tests and fix what fails",
+  "hookEventName": "SessionStart"
+}

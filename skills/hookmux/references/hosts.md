@@ -4,6 +4,17 @@
 
 Plugins name canonical events. Each adapter maps them to its client's own hook names. Use a `host` check or a `[host.<id>]` table when a plugin must behave differently on one client.
 
+## Antigravity (`antigravity`)
+
+Context limit: 10000 characters.
+
+| Canonical event | Native event    | Effects       |
+| --------------- | --------------- | ------------- |
+| `prompt.submit` | `PreInvocation` | inject, block |
+| `session.start` | `SessionStart`  | inject        |
+| `tool.before`   | `PreToolUse`    | block         |
+| `tool.after`    | none            | none          |
+
 ## Claude Code (`claude-code`)
 
 Context limit: 10000 characters.
@@ -100,6 +111,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 | Host           | `host.version` | `prompt.origin` | `inject.markup` | `inject.inline` | `block.prevents` | `block.reason-to-agent` | `block.suppress-prompt` |
 | -------------- | -------------- | --------------- | --------------- | --------------- | ---------------- | ----------------------- | ----------------------- |
+| Antigravity    | no             | no              | ?               | ?               | yes              | no                      | ?                       |
 | Claude Code    | no             | yes             | yes             | yes             | yes              | no                      | yes                     |
 | CodeBuddy Code | no             | no              | ?               | ?               | yes              | no                      | no                      |
 | Codex          | no             | yes             | ?               | no              | yes              | ?                       | no                      |
@@ -109,6 +121,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 | Qoder CLI      | no             | no              | ?               | ?               | yes              | ?                       | no                      |
 | Qwen Code      | no             | yes             | no              | ?               | yes              | ?                       | no                      |
 
+- Antigravity, `block.reason-to-agent`: A blocked prompt's reason is shown to the person only.
 - Claude Code, `block.reason-to-agent`: On a prompt the reason is shown to the user only.
 - CodeBuddy Code, `block.reason-to-agent`: A blocked prompt's reason is shown to the user only.
 - Codex, `inject.inline`: Context over about 2,500 tokens is saved to a file and the model sees a preview.
@@ -119,6 +132,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 | Host           | `host.version` | `inject.markup` | `inject.inline` |
 | -------------- | -------------- | --------------- | --------------- |
+| Antigravity    | no             | ?               | ?               |
 | Claude Code    | no             | yes             | yes             |
 | CodeBuddy Code | no             | ?               | ?               |
 | Codex          | no             | ?               | no              |
@@ -136,6 +150,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 | Host           | `host.version` | `tool.file-path` | `inject.markup` | `inject.inline` | `inject.before-call` | `block.prevents` | `block.reason-to-agent` |
 | -------------- | -------------- | ---------------- | --------------- | --------------- | -------------------- | ---------------- | ----------------------- |
+| Antigravity    | no             | yes              | no              | no              | no                   | yes              | yes                     |
 | Claude Code    | no             | yes              | yes             | yes             | yes                  | yes              | yes                     |
 | CodeBuddy Code | no             | yes              | ?               | ?               | ?                    | yes              | ?                       |
 | Codex          | no             | no               | ?               | no              | ?                    | yes              | ?                       |
@@ -156,6 +171,7 @@ Each table covers one event. "yes" and "no" come from the client's docs or sourc
 
 | Host           | `host.version` | `tool.file-path` | `inject.markup` | `inject.inline` | `block.prevents` | `block.reason-to-agent` |
 | -------------- | -------------- | ---------------- | --------------- | --------------- | ---------------- | ----------------------- |
+| Antigravity    | n/a            | n/a              | n/a             | n/a             | n/a              | n/a                     |
 | Claude Code    | no             | yes              | yes             | yes             | no               | yes                     |
 | CodeBuddy Code | no             | yes              | ?               | ?               | no               | no                      |
 | Codex          | no             | no               | ?               | no              | no               | yes                     |

@@ -21,6 +21,7 @@ export const KNOWN_HOSTS = [
   "qoder",
   "codebuddy",
   "opencode",
+  "antigravity",
 ];
 
 export interface SourceStamp {

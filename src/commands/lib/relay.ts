@@ -6,8 +6,10 @@
 // person's reply carries the yes, and relay never grants a standing approval.
 
 import { cardSummary } from "../../core/card.ts";
+import { getAdapter } from "../../hosts/index.ts";
 import { type CliPrefix, CODE_PATTERN, deleteCard, issueCard, type RelayCard, readCard } from "../../runtime/cards.ts";
 import type { HomePaths } from "../../runtime/paths.ts";
+import { agentHost } from "./agent-env.ts";
 import { cardFor, changeState, type Promotable, pin, readPromotable } from "./approval.ts";
 import { syncAfterChange } from "./hosts.ts";
 import { say } from "./output.ts";
@@ -69,6 +71,12 @@ function printRelay(id: string, cardText: string, card: RelayCard): void {
   console.log(cardText);
   if (card.approvedAt !== undefined) {
     console.log(`The user has already replied with ${card.code}. Run exactly:\n  ${approveCommand(id, card.code)}`);
+    return;
+  }
+  if (getAdapter(agentHost(process.env) ?? "")?.relayApproval === false) {
+    console.log(
+      `Approval code: ${card.code}. Show the person the card. They can run \`${cli()} promote ${id}\` in their own terminal to approve it.`,
+    );
     return;
   }
   const until = new Date(card.expiresAt).toTimeString().slice(0, 5);

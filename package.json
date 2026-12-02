@@ -1,7 +1,7 @@
 {
   "name": "hookmux",
   "version": "0.2.0",
-  "description": "One hook entry for every coding agent: Claude Code, Codex, Gemini CLI, Qwen Code, Factory Droid, Qoder, CodeBuddy and opencode. Write a hook once as a plugin and it runs in all of them.",
+  "description": "One hook entry per event for Claude Code, Codex, Gemini CLI, Qwen Code, Factory Droid, Qoder, CodeBuddy, opencode and Antigravity. Write a hook once as a plugin and it runs in all of them.",
   "keywords": [
     "claude-code",
     "codex",
@@ -11,6 +11,7 @@
     "qoder",
     "codebuddy",
     "opencode",
+    "antigravity",
     "hooks",
     "agents",
     "llm"

@@ -38,11 +38,13 @@ export interface HostAdapter {
    * tool input replaced by `input`. Absent when the client has no such prompt.
    */
   confirm?(event: HookEvent, ask: { reason: string; input: Record<string, unknown> }): string;
+  /** False when this client's prompt hook cannot accept a code reply as approval. */
+  relayApproval?: false;
   /** A minimal valid stdin payload for this event, used by `doctor` and tests. */
   sample(event: CanonicalEvent, prompt?: string): Record<string, unknown>;
   config: HostConfigEditor;
   /** Where the authoring skill goes; absent when the client has no skill folder. */
-  skills?: { global: string };
+  skills?: { global: string; validate?(): void };
 }
 
 export interface HubEntry {

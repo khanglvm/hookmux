@@ -48,6 +48,8 @@ On every other client, an agent's `promote` has no terminal, so it prints the ca
 
 An agent may carry the request and the card; only the person's reply, observed by hookmux or by the client, carries the yes.
 
+Antigravity prints the card and code but requires terminal approval. Its ACP clients can send automated turns as root prompts, and the payload cannot distinguish those from a person's reply.
+
 A terminal is not proof of a person: an agent can open a pseudo-terminal and clear its environment. This does not sandbox anything, and an agent with full shell access as you could edit the trust file directly. What the checkpoint stops is an agent that follows an injected instruction, or a normal CLI call, and quietly turns on code that runs on every prompt. The relay path is weaker evidence than the native prompt where the client cannot mark a prompt's origin. Previews follow the same line: `test` and `explain --all` leave an unpromoted plugin's scripts unrun unless the person passes `--run-scripts`.
 
 ## Adapters absorb host differences
