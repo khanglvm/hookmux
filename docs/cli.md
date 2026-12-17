@@ -147,6 +147,8 @@ hookmux add <source> [--plugin <id>]... [--shadow] [--list] [--force]
 | `https://github.com/o/r/tree/<ref>/<subpath>` | A folder inside a GitHub repository                              |
 | `git@host:o/r.git`                            | An SSH git URL. Uses your git credentials                        |
 
+The path in `owner/repo/path` is plain folder names: `..` and empty parts (`a//b`) are rejected. A first part with a dot, such as `github.com/acme/hooks`, is read as a host name typed without `https://` and is rejected with an error; use `owner/repo[/path]` or the full `https://` URL.
+
 Plugins are found at `plugin.toml`, `plugins/*/`, `hookmux/*/` and `skills/*/hookmux/`.
 
 | Flag            | Meaning                                                 |
